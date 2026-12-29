@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('음식 정보')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<section class="hero slim">
+    <div class="wrap narrow">
+        <h1>음식 정보</h1>
+        <p class="lead">1회 제공량 기준으로 적어 주세요.</p>
+    </div>
+</section>
+<main class="narrow">
+    <!-- action을 비우면 지금 주소로 보낸다. 그래서 등록과 수정이 이 파일을 함께 쓴다. -->
+    <form class="card" method="post" th:object="${form}">
+        <div class="field">
+            <label for="name">이름</label>
+            <input type="text" th:field="*{name}" required maxlength="100">
+            <p class="error" th:errors="*{name}"></p>
+        </div>
+        <div class="two">
+            <div class="field">
+                <label for="calories">칼로리 (kcal)</label>
+                <input type="number" th:field="*{calories}" required min="0" step="0.1">
+                <p class="error" th:errors="*{calories}"></p>
+            </div>
+            <div class="field">
+                <label for="carbs">탄수화물 (g)</label>
+                <input type="number" th:field="*{carbs}" required min="0" step="0.1">
+                <p class="error" th:errors="*{carbs}"></p>
+            </div>
+            <div class="field">
+                <label for="protein">단백질 (g)</label>
+                <input type="number" th:field="*{protein}" required min="0" step="0.1">
+                <p class="error" th:errors="*{protein}"></p>
+            </div>
+            <div class="field">
+                <label for="fat">지방 (g)</label>
+                <input type="number" th:field="*{fat}" required min="0" step="0.1">
+                <p class="error" th:errors="*{fat}"></p>
+            </div>
+        </div>
+        <div class="actions">
+            <a class="button plain" th:href="@{/web/foods}">취소</a>
+            <button class="button" type="submit">저장</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

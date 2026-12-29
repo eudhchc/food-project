@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${member.nickname} + '의 하루')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<!-- 1. 오늘 먹은 양: 접시 테두리가 목표만큼 채워진다 -->
+<section class="hero">
+    <div class="wrap hero-grid">
+        <div class="plate">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+                <circle class="plate-body" cx="120" cy="120" r="94"/>
+                <circle class="plate-inner" cx="120" cy="120" r="76"/>
+                <circle class="ring-track" cx="120" cy="120" r="108"/>
+                <!-- pathLength가 100이라서 퍼센트를 그대로 쓴다 -->
+                <circle class="ring" cx="120" cy="120" r="108" pathLength="100"
+                        th:if="${summary.percent() > 0}"
+                        th:attr="stroke-dasharray=|${summary.percent()} 100|"/>
+            </svg>
+            <p>
+                <strong th:text="${#numbers.formatDecimal(summary.intake, 1, 'COMMA', 0, 'POINT')}">1,200</strong>
+                <span>kcal 먹음</span>
+            </p>
+        </div>
+        <div class="hero-text">
+            <form class="date-nav" method="get" th:action="@{/web/members/{id}(id=${member.id})}">
+                <a aria-label="전날"
+                   th:href="@{/web/members/{id}(id=${member.id},date=${summary.date.minusDays(1)})}">‹</a>
+                <input type="date" name="date" aria-label="날짜" required
+                       th:value="${summary.date}" onchange="if (this.value) this.form.submit()">
+                <a aria-label="다음 날"
+                   th:href="@{/web/members/{id}(id=${member.id},date=${summary.date.plusDays(1)})}">›</a>
+            </form>
+            <div class="name-row">
+                <h1 th:text="|${member.nickname}의 하루|">윤의 하루</h1>
+                <a th:href="@{/web/members/{id}/edit(id=${member.id})}">내 정보 수정</a>
+            </div>
+            <p class="lead" th:if="${summary.excess > 0}"
+               th:text="|목표보다 ${#numbers.formatDecimal(summary.excess, 1, 'COMMA', 0, 'POINT')} kcal 더 먹었습니다.|"></p>
+            <p class="lead" th:unless="${summary.excess > 0}"
+               th:text="|목표까지 ${#numbers.formatDecimal(summary.remaining(), 1, 'COMMA', 0, 'POINT')} kcal 남았습니다.|"></p>
+            <div th:replace="~{fragments/layout :: macro(${summary.carbs}, ${summary.protein}, ${summary.fat})}"></div>
+            <p class="basis"
+               th:text="|${member.goalType.label} 목표 ${#numbers.formatDecimal(summary.target, 1, 'COMMA', 0, 'POINT')} kcal · 기초대사량 ${#numbers.formatDecimal(summary.bmr, 1, 'COMMA', 0, 'POINT')} · 하루 소모량 ${#numbers.formatDecimal(summary.tdee, 1, 'COMMA', 0, 'POINT')}|"></p>
+        </div>
+    </div>
+</section>
+
+<!-- 2. 필요한 운동 시간: 목표를 넘은 날에만 보인다 -->
+<section class="exercise" th:if="${summary.excess > 0}">
+    <div class="wrap">
+        <h2>하나만 골라 움직여 볼까요?</h2>
+        <ul>
+            <li th:each="exercise : ${summary.exercises}">
+                <span th:text="${exercise.name}">조깅</span>
+                <strong th:text="|${exercise.minutes}분|">50분</strong>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- 3. 식판: 끼니마다 한 칸 -->
+<main>
+    <h2>이날의 식판</h2>
+    <div class="tray">
+        <section class="slot" th:each="type : ${mealTypes}" th:with="typeMeals=${summary.mealsOf(type)}">
+            <header>
+                <svg th:replace="~{fragments/layout :: mealIcon(${type})}"></svg>
+                <h3 th:text="${type.label}">점심</h3>
+                <a class="add" th:aria-label="|${type.label} 기록하기|"
+                   th:href="@{/web/members/{id}/meals/new(id=${member.id},date=${summary.date},type=${type})}">기록</a>
+            </header>
+            <p class="slot-empty" th:if="${typeMeals.isEmpty()}">아직 비어 있어요</p>
+            <article class="meal" th:each="meal : ${typeMeals}">
+                <ul>
+                    <li th:each="item : ${meal.items}">
+                        <span><b th:text="${item.foodName}">밥</b> <small th:text="|× ${#numbers.formatDecimal(item.quantity, 1, 1)}|">× 1.5</small></span>
+                        <span th:text="${#numbers.formatDecimal(item.calories, 1, 'COMMA', 0, 'POINT')}">450</span>
+                    </li>
+                </ul>
+                <footer>
+                    <time th:text="${#temporals.format(meal.eatenAt, 'HH:mm')}">12:30</time>
+                    <a th:href="@{/web/members/{id}/meals/{mealId}/edit(id=${member.id},mealId=${meal.id})}">수정</a>
+                    <form method="post" onsubmit="return confirm('이 식사 기록을 삭제할까요?')"
+                          th:action="@{/web/members/{id}/meals/{mealId}/delete(id=${member.id},mealId=${meal.id})}">
+                        <input type="hidden" name="date" th:value="${summary.date}">
+                        <button class="link" type="submit">삭제</button>
+                    </form>
+                    <strong th:text="|${#numbers.formatDecimal(meal.totalCalories, 1, 'COMMA', 0, 'POINT')} kcal|"></strong>
+                </footer>
+            </article>
+        </section>
+    </div>
+    <p class="hint">칼로리와 운동 시간은 공식으로 계산한 추정값이며 의학적 조언이 아닙니다.</p>
+</main>
+</body>
+</html>

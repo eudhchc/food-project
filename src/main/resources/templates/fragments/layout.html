@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!-- 모든 화면이 함께 쓰는 조각. 다른 파일에서 th:replace로 가져간다. -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | 식단관리'">식단관리</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Jua&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="top" th:fragment="header">
+    <a class="logo" th:href="@{/}">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><circle cx="16" cy="16" r="10.5" fill="#ffc933"/></svg>
+        식단관리
+    </a>
+    <nav>
+        <a th:href="@{/web/members}">회원</a>
+        <a th:href="@{/web/foods}">음식</a>
+    </nav>
+</header>
+
+<!-- 끼니 그림: 아침 해돋이, 점심 해, 저녁 달, 간식 사과 -->
+<svg class="meal-icon" viewBox="0 0 32 32" aria-hidden="true" th:fragment="mealIcon(type)" th:switch="${type.name()}">
+    <g th:case="'BREAKFAST'"><path d="M7 22a9 9 0 0 1 18 0z" fill="#ffc933"/><path d="M3 22.5h26M16 5v4M5.5 11l3 2.6M26.5 11l-3 2.6" stroke="#0f5b3a" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>
+    <g th:case="'LUNCH'"><circle cx="16" cy="16" r="6.5" fill="#ffc933"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1" stroke="#0f5b3a" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g th:case="'DINNER'"><path d="M26 19.5A11.5 11.5 0 1 1 13 5a9.2 9.2 0 0 0 13 14.500z" fill="#0f5b3a"/><circle cx="23" cy="8" r="2" fill="#ffc933"/></g>
+    <g th:case="'SNACK'"><path d="M16 11c-3-3-10-2-10 6 0 6 4 11 7 11 1.500 0 2-.8 3-.8s1.500.8 3 .8c3 0 7-5 7-11 0-8-7-9-10-6z" fill="#ff8f73"/><path d="M16 11c0-4 1.500-6 5-7" stroke="#0f5b3a" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>
+</svg>
+
+<!-- 탄단지 비율 막대. 1g당 탄수화물 4, 단백질 4, 지방 9kcal로 계산한다. -->
+<div class="macro" th:fragment="macro(carbs, protein, fat)"
+     th:with="total=${carbs * 4 + protein * 4 + fat * 9}">
+    <div class="macro-bar" aria-hidden="true" th:if="${total > 0}">
+        <i class="carbs" th:style="|flex-grow:${carbs * 4 / total}|"></i>
+        <i class="protein" th:style="|flex-grow:${protein * 4 / total}|"></i>
+        <i class="fat" th:style="|flex-grow:${fat * 9 / total}|"></i>
+    </div>
+    <div class="macro-bar" aria-hidden="true" th:unless="${total > 0}"></div>
+    <dl>
+        <div class="carbs"><dt>탄수화물</dt><dd th:text="|${#numbers.formatDecimal(carbs, 1, 1)}g|">65g</dd></div>
+        <div class="protein"><dt>단백질</dt><dd th:text="|${#numbers.formatDecimal(protein, 1, 1)}g|">5g</dd></div>
+        <div class="fat"><dt>지방</dt><dd th:text="|${#numbers.formatDecimal(fat, 1, 1)}g|">1g</dd></div>
+    </dl>
+</div>
+</body>
+</html>

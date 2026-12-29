@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('음식')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<section class="hero">
+    <div class="wrap">
+        <h1>음식 창고</h1>
+        <form class="search" method="get" th:action="@{/web/foods}">
+            <input type="search" name="name" aria-label="음식 이름" placeholder="어떤 음식을 찾으세요?" th:value="${name}">
+            <button class="button yolk" type="submit">검색</button>
+        </form>
+    </div>
+</section>
+<main>
+    <div class="title-row">
+        <h2 th:text="|음식 ${foods.size()}개|">음식 8개</h2>
+        <a class="button" th:href="@{/web/foods/new}">음식 등록</a>
+    </div>
+    <p class="alert" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="empty" th:if="${foods.isEmpty()}">찾는 음식이 없습니다. 새로 등록해 보세요.</p>
+
+    <ul class="food-list">
+        <li class="food" th:each="food : ${foods}">
+            <h3 th:text="${food.name}">밥 1공기</h3>
+            <p class="kcal"><strong th:text="${#numbers.formatDecimal(food.calories, 1, 'COMMA', 0, 'POINT')}">300</strong> kcal</p>
+            <div th:replace="~{fragments/layout :: macro(${food.carbs}, ${food.protein}, ${food.fat})}"></div>
+            <div class="food-actions">
+                <a th:href="@{/web/foods/{id}/edit(id=${food.id})}" th:aria-label="|${food.name} 수정|">수정</a>
+                <form method="post" th:action="@{/web/foods/{id}/delete(id=${food.id})}"
+                      onsubmit="return confirm('이 음식을 삭제할까요?')">
+                    <button class="link" type="submit" th:aria-label="|${food.name} 삭제|">삭제</button>
+                </form>
+            </div>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

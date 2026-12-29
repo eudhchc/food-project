@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('오류')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<section class="hero slim">
+    <div class="wrap narrow">
+        <h1 th:text="|오류 ${status}|">오류</h1>
+        <p class="lead" th:text="${detail} ?: '요청을 처리하지 못했습니다.'"></p>
+    </div>
+</section>
+<main class="narrow">
+    <p><a class="button" th:href="@{/}">처음으로</a></p>
+</main>
+</body>
+</html>

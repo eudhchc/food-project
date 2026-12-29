@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('회원')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<section class="hero">
+    <div class="wrap hero-row">
+        <div>
+            <h1>오늘 뭐 드셨어요?</h1>
+            <p class="lead">먹은 음식을 식판에 담으면 칼로리와 운동 시간을 계산해 드려요.</p>
+        </div>
+        <!-- 밥상 그림 -->
+        <svg class="table-art" viewBox="0 0 320 200" aria-hidden="true">
+            <circle cx="150" cy="104" r="84" fill="#fff"/><circle cx="150" cy="104" r="66" fill="#eaf3ec"/>
+            <path d="M104 112c0-60 92-60 92 0 0 34-92 34-92 0z" fill="#fff"/>
+            <circle cx="152" cy="98" r="21" fill="#ffc933"/><circle cx="145" cy="91" r="5" fill="#ffe59a"/>
+            <path d="M190 134c12-4 22-14 24-28M187 143c17-5 30-19 34-37" stroke="#4ea36f" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="103" cy="142" r="9" fill="#ff8f73"/><circle cx="121" cy="151" r="9" fill="#ff8f73"/>
+            <circle cx="276" cy="52" r="30" fill="#fff"/><circle cx="276" cy="52" r="21" fill="#ff8f73"/>
+            <path d="M262 50c8-9 20 8 28-2M264 60c8-6 16 5 24-1" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M262 104v84M276 104v84" stroke="#ffc933" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="34" cy="70" rx="13" ry="19" fill="#ffc933"/><path d="M34 86v96" stroke="#ffc933" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+    </div>
+</section>
+<main>
+    <div class="title-row">
+        <h2>누구의 식판을 볼까요?</h2>
+        <a class="button" th:href="@{/web/members/new}">회원 등록</a>
+    </div>
+    <p class="empty" th:if="${members.isEmpty()}">아직 회원이 없습니다. 회원을 등록하면 식판이 생깁니다.</p>
+    <ul class="member-list">
+        <li th:each="member : ${members}">
+            <a class="member" th:href="@{/web/members/{id}(id=${member.id})}">
+                <span class="avatar" aria-hidden="true" th:text="${#strings.substring(member.nickname, 0, 1)}">윤</span>
+                <span>
+                    <strong th:text="${member.nickname}">윤</strong>
+                    <small th:text="|${member.gender.label} · ${member.age}세 · ${member.height}cm · ${member.weight}kg|">정보</small>
+                </span>
+                <span class="tag" th:text="${member.goalType.label}">감량</span>
+            </a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>
